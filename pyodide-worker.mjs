@@ -35,7 +35,7 @@ async function initialize(m){
   setupStdin(m.stdinBuffer);ensureProject();send("status",{message:"Pyodide ready",ready:true});
 }
 async function run(m){
-  try{writeProjectFiles(m.files);await pyodide.loadPackagesFromImports(m.code);await pyodide.runPythonAsync(m.code,{filename:m.filename||"<exec>"});send("run-done");}
+  try{writeProjectFiles(m.files);await pyodide.loadPackagesFromImports(Object.values(m.files||{}).join("\n")+"\n"+m.code);await pyodide.runPythonAsync(m.code,{filename:m.filename||"<exec>"});send("run-done");}
   catch(error){send("run-error",{error:error?.message||String(error)});}
 }
 async function installPackage(name){
