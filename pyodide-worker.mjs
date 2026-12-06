@@ -17,14 +17,12 @@ function setupStdin(buffer){
   if(!buffer)return;
   const header=new Int32Array(buffer,0,2), bytes=new Uint8Array(buffer,8);
   pyodide.setStdin({stdin:()=>{
-    if(setupStdin.cursor>=setupStdin.length){
-      Atomics.store(header,0,0);send("input-needed");Atomics.wait(header,0,0);
-      setupStdin.length=Atomics.load(header,1);setupStdin.cursor=0;
-    }
-    if(setupStdin.cursor>=setupStdin.length)return 10;
-    return bytes[setupStdin.cursor++];
+    Atomics.store(header,0,0);
+    send("input-needed");
+    while(Atomics.wait(header,0,0,100)==="timed-out") pyodide.checkInterrupt();
+    const length=Atomics.load(header,1);
+    return bytes.slice(0,length);
   }});
-  setupStdin.cursor=0;setupStdin.length=0;
 }
 async function initialize(m){
   send("status",{message:"Loading Pyodide "+m.version+"…"});
