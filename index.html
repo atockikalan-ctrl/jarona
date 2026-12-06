@@ -32,7 +32,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1p
 <div class="app">
 <header class="top">
   <div class="brand"><div class="logo">J</div><div>JARONA<small>PYTHON STUDIO</small></div></div>
-  <div class="topright"><div class="status"><span class="dot" id="runtimeDot"></span><span id="runtimeStatus">Starting Python runtime…</span></div><button id="newFileBtn">＋ New</button><button id="uploadBtn">Upload</button><button class="primary" id="runBtn">▶ Run</button></div>
+  <div class="topright"><div class="status"><span class="dot" id="runtimeDot"></span><span id="runtimeStatus">Starting Python runtime…</span></div><button id="newFileBtn">＋ New</button><button id="uploadBtn">Upload</button><button id="stopBtn" disabled>■ Stop</button><button class="primary" id="runBtn">▶ Run</button></div>
 </header>
 <main class="workspace">
   <aside class="panel sidebar">
@@ -59,7 +59,7 @@ for number in range(1, 6):
   <section class="right">
     <div class="panel terminal">
       <div class="terminal-head"><span>▸ OUTPUT</span><button id="clearOutputBtn">Clear output</button></div>
-      <div class="terminal-output" id="output"><div class="line sys">JARONA terminal ready.</div><div class="line sys">Press Run or Ctrl + Enter to execute your Python code.</div></div>
+      <div class="terminal-output" id="output"><div class="line sys">JARONA terminal ready.</div><div class="line sys">Press Run or Ctrl + Enter to execute your Python code.</div></div><form id="stdinBar" style="display:none;gap:8px;padding:10px;border-top:1px solid var(--line)"><span style="color:var(--cyan);align-self:center">&gt;</span><input id="stdinInput" autocomplete="off" placeholder="Python input…" style="min-width:0;flex:1;background:#091321;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text)"><button class="primary" type="submit">Send</button></form>
     </div>
     <div class="panel packages">
       <div class="section-head" style="padding:0"><span>Package installer</span></div>
@@ -77,104 +77,47 @@ for number in range(1, 6):
 "use strict";
 const $ = id => document.getElementById(id);
 const STARTER = $("code").value;
-let files = {"main.py": STARTER};
-let activeFile = "main.py";
-let pyodide = null;
-let ready = false;
-let busy = false;
-const STORE = "jarona-python-files-v1";
-
-function saveFiles(){ try{ localStorage.setItem(STORE, JSON.stringify(files)); }catch(e){ log("Could not autosave: browser storage may be full.","err"); } }
-function loadFiles(){ try{ const saved=JSON.parse(localStorage.getItem(STORE)||"null"); if(saved&&typeof saved==="object"&&!Array.isArray(saved)&&Object.keys(saved).length){ const valid={}; for(const [k,v] of Object.entries(saved)){if(typeof v==="string"&&k.endsWith(".py"))valid[k]=v;} if(Object.keys(valid).length)files=valid; } }catch(e){} }
-function log(message,type="out"){ const el=document.createElement("div");el.className="line "+type;el.textContent=String(message);$("output").appendChild(el);$("output").scrollTop=$("output").scrollHeight; }
-function clearOutput(){ $("output").textContent=""; }
-function setStatus(message,isReady=false){ $("runtimeStatus").textContent=message;$("runtimeDot").classList.toggle("ready",isReady); }
-function renderFiles(){
- const list=$("fileList");list.textContent="";
- for(const name of Object.keys(files).sort()){
-  const b=document.createElement("button");b.className="file"+(name===activeFile?" active":"");
-  const icon=document.createElement("span");icon.className="py";icon.textContent="PY";
-  const label=document.createElement("span");label.textContent=name;b.append(icon,label);
-  b.addEventListener("click",()=>switchFile(name));list.appendChild(b);
- }
- $("fileCount").textContent=Object.keys(files).length+" FILE"+(Object.keys(files).length===1?"":"S");
- $("activeTab").textContent=activeFile;
-}
-function switchFile(name){ if(!(name in files))return; files[activeFile]=$("code").value;activeFile=name;$("code").value=files[name];renderFiles();saveFiles(); }
-function setBusy(value){busy=value;$("runBtn").disabled=value;$("installBtn").disabled=value;$("runBtn").textContent=value?"Running…":"▶ Run";}
-async function initPython(){
- setStatus("Loading Python runtime…");
- try{
-  const script=document.createElement("script");
-  script.src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js";
-  script.onload=async()=>{
-   try{
-    pyodide=await loadPyodide();
-    pyodide.setStdout({batched:s=>log(s,"out")});
-    pyodide.setStderr({batched:s=>log(s,"err")});
-    ready=true;setStatus("Python ready",true);log("Python runtime loaded. You're ready to code!","success");
-   }catch(e){setStatus("Python failed to start");log("Python initialization failed: "+e.message,"err");}
-  };
-  script.onerror=()=>{setStatus("Could not load Python");log("Couldn't download Pyodide. Check your internet connection or whether the CDN is blocked on this network.","err");};
-  document.head.appendChild(script);
- }catch(e){setStatus("Python failed to start");log(e.message,"err");}
-}
-async function runCode(){
- if(busy)return;
- if(!ready||!pyodide){log("Python is still loading. Wait for “Python ready” and try again.","sys");return;}
- const code=$("code").value;files[activeFile]=code;saveFiles();clearOutput();setBusy(true);
- log(">>> Running "+activeFile,"sys");
- try{
-  await pyodide.runPythonAsync(code);
-  log("✓ Finished","success");
- }catch(e){log(e.message||String(e),"err");}
- finally{setBusy(false);}
-}
-async function installPackage(){
- const name=$("packageInput").value.trim();
- if(!name||busy)return;
- if(!ready){log("Wait until Python is ready before installing packages.","sys");return;}
- setBusy(true);log("Installing "+name+"…","sys");
- try{
-  await pyodide.loadPackage("micropip");
-  await pyodide.runPythonAsync("import micropip\nawait micropip.install("+JSON.stringify(name)+")");
-  log("✓ Installed "+name,"success");$("packageInput").value="";
- }catch(e){log("Package install failed: "+(e.message||e),"err");}
- finally{setBusy(false);}
-}
+let files = {"main.py": STARTER}, activeFile = "main.py", worker = null, ready = false, busy = false, pendingInput = false;
+let stdinBuffer = null, stdinHeader = null, stdinBytes = null, interruptBuffer = null;
+const STORE = "jarona-python-files-v2", PYODIDE_VERSION = "v314.0.8";
+function saveFiles(){try{localStorage.setItem(STORE,JSON.stringify(files));}catch(e){log("Autosave unavailable: browser storage may be full.","err");}}
+function loadFiles(){try{const saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){const valid={};for(const [k,v] of Object.entries(saved)){if(typeof v==="string"&&k.endsWith(".py"))valid[k]=v;}if(Object.keys(valid).length)files=valid;}}catch(e){}}
+function log(message,type="out"){const el=document.createElement("div");el.className="line "+type;el.textContent=String(message);$("output").appendChild(el);$("output").scrollTop=$("output").scrollHeight;}
+function clearOutput(){$("output").textContent="";}
+function setStatus(message,isReady=false){$("runtimeStatus").textContent=message;$("runtimeDot").classList.toggle("ready",isReady);}
+function renderFiles(){const list=$("fileList");list.textContent="";for(const name of Object.keys(files).sort()){const b=document.createElement("button");b.className="file"+(name===activeFile?" active":"");const icon=document.createElement("span");icon.className="py";icon.textContent="PY";const label=document.createElement("span");label.textContent=name;b.append(icon,label);b.addEventListener("click",()=>switchFile(name));list.appendChild(b);} $("fileCount").textContent=Object.keys(files).length+" FILE"+(Object.keys(files).length===1?"":"S");$("activeTab").textContent=activeFile;}
+function switchFile(name){if(!(name in files))return;files[activeFile]=$("code").value;activeFile=name;$("code").value=files[name];renderFiles();saveFiles();}
+function setBusy(value){busy=value;$("runBtn").disabled=value;$("installBtn").disabled=value;$("stopBtn").disabled=!value;$("runBtn").textContent=value?"Running…":"▶ Run";}
+function setupSharedBuffers(){if(typeof SharedArrayBuffer==="undefined"||!crossOriginIsolated)return false;stdinBuffer=new SharedArrayBuffer(8+65536);stdinHeader=new Int32Array(stdinBuffer,0,2);stdinBytes=new Uint8Array(stdinBuffer,8);interruptBuffer=new SharedArrayBuffer(4);return true;}
+function startWorker(){if(worker)worker.terminate();ready=false;setStatus("Starting Pyodide worker…");const shared=setupSharedBuffers();worker=new Worker("./pyodide-worker.mjs",{type:"module"});worker.onmessage=onWorkerMessage;worker.onerror=e=>{log("Worker error: "+(e.message||"Unknown worker error"),"err");setStatus("Worker error");setBusy(false);};worker.postMessage({type:"init",shared,stdinBuffer,interruptBuffer,version:PYODIDE_VERSION});}
+function onWorkerMessage(event){const m=event.data||{};if(m.type==="status"){setStatus(m.message,!!m.ready);if(m.ready){ready=true;log("Pyodide "+PYODIDE_VERSION+" is ready in a background worker.","success");if(!stdinBuffer)log("Interactive input requires browser SharedArrayBuffer isolation, which is unavailable here.","sys");}}
+else if(m.type==="stdout")log(m.text,"out");else if(m.type==="stderr")log(m.text,"err");
+else if(m.type==="input-needed"){pendingInput=true;$("stdinBar").style.display="flex";$("stdinInput").focus();}
+else if(m.type==="run-done"){setBusy(false);pendingInput=false;$("stdinBar").style.display="none";log("✓ Finished","success");}
+else if(m.type==="run-error"){setBusy(false);pendingInput=false;$("stdinBar").style.display="none";log(m.error||"Python execution failed","err");}
+else if(m.type==="install-done"){setBusy(false);log("✓ Installed "+m.package,"success");$("packageInput").value="";}
+else if(m.type==="install-error"){setBusy(false);log("Package install failed: "+m.error,"err");}
+else if(m.type==="download-zip"){const blob=new Blob([m.bytes],{type:"application/zip"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jarona-project.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);log("✓ Project ZIP created.","success");}
+else if(m.type==="worker-error")log(m.error||"Python worker error","err");}
+function currentFiles(){files[activeFile]=$("code").value;saveFiles();return {...files};}
+function runCode(){if(busy)return;if(!ready){log("Pyodide is still loading. Wait for Python ready.","sys");return;}const projectFiles=currentFiles();clearOutput();log(">>> Running "+activeFile,"sys");setBusy(true);if(interruptBuffer)Atomics.store(new Int32Array(interruptBuffer),0,0);worker.postMessage({type:"run",code:$("code").value,filename:activeFile,files:projectFiles});}
+function stopCode(){if(!busy)return;if(interruptBuffer){Atomics.store(new Int32Array(interruptBuffer),0,2);Atomics.notify(new Int32Array(interruptBuffer),0);}else{worker.terminate();worker=null;setBusy(false);log("Worker stopped. Restarting Python…","sys");startWorker();}}
+function sendInput(value){if(!pendingInput||!stdinHeader||!stdinBytes)return;const encoded=new TextEncoder().encode(value+"\n");if(encoded.length>stdinBytes.length){log("Input is too long for one line.","err");return;}stdinBytes.set(encoded);Atomics.store(stdinHeader,1,encoded.length);Atomics.store(stdinHeader,0,1);Atomics.notify(stdinHeader,0);log(value,"out");pendingInput=false;$("stdinBar").style.display="none";$("stdinInput").value="";}
+function installPackage(){const name=$("packageInput").value.trim();if(!name||busy)return;if(!ready){log("Wait until Pyodide is ready.","sys");return;}setBusy(true);log("Installing "+name+" with micropip…","sys");worker.postMessage({type:"install",package:name});}
 function download(name,content){const blob=new Blob([content],{type:"text/x-python;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function safeName(raw){let name=raw.trim().replace(/[^a-zA-Z0-9_.-]/g,"_");if(!name.endsWith(".py"))name+=".py";return name;}
 $("code").addEventListener("input",()=>{files[activeFile]=$("code").value;saveFiles();$("cursorInfo").textContent=$("code").value.split("\n").length+" lines";});
-$("code").addEventListener("keydown",e=>{
- if(e.key==="Tab"){e.preventDefault();const s=e.target.selectionStart,end=e.target.selectionEnd;e.target.setRangeText("    ",s,end,"end");e.target.dispatchEvent(new Event("input"));}
- if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runCode();}
-});
-$("runBtn").addEventListener("click",runCode);
-$("installBtn").addEventListener("click",installPackage);
-$("packageInput").addEventListener("keydown",e=>{if(e.key==="Enter")installPackage();});
-$("clearOutputBtn").addEventListener("click",clearOutput);
-$("clearBtn").addEventListener("click",()=>{if(confirm("Clear the current file?")){$("code").value="";files[activeFile]="";saveFiles();}});
-$("newFileBtn").addEventListener("click",()=>{$("newModal").classList.add("show");$("newFileName").focus();$("newFileName").select();});
-$("cancelNew").addEventListener("click",()=>$("newModal").classList.remove("show"));
-$("createNew").addEventListener("click",()=>{
- const name=safeName($("newFileName").value);if(!name||name===".py"){alert("Enter a file name.");return;}
- if(Object.prototype.hasOwnProperty.call(files,name)){alert("That file already exists.");return;}
- files[activeFile]=$("code").value;files[name]="# "+name+"\n\n";activeFile=name;$("code").value=files[name];$("newModal").classList.remove("show");renderFiles();saveFiles();
-});
-$("newFileName").addEventListener("keydown",e=>{if(e.key==="Enter")$("createNew").click();});
-$("uploadBtn").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- if(!file.name.toLowerCase().endsWith(".py")){alert("Please choose a .py file.");e.target.value="";return;}
- const name=safeName(file.name);const text=await file.text();files[activeFile]=$("code").value;files[name]=text;activeFile=name;$("code").value=text;renderFiles();saveFiles();e.target.value="";
-});
+$("code").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const s=e.target.selectionStart,end=e.target.selectionEnd;e.target.setRangeText("    ",s,end,"end");e.target.dispatchEvent(new Event("input"));}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runCode();}});
+$("runBtn").addEventListener("click",runCode);$("stopBtn").addEventListener("click",stopCode);$("installBtn").addEventListener("click",installPackage);$("packageInput").addEventListener("keydown",e=>{if(e.key==="Enter")installPackage();});
+$("stdinBar").addEventListener("submit",e=>{e.preventDefault();sendInput($("stdinInput").value);});
+$("clearOutputBtn").addEventListener("click",clearOutput);$("clearBtn").addEventListener("click",()=>{if(confirm("Clear the current file?")){$("code").value="";files[activeFile]="";saveFiles();}});
+$("newFileBtn").addEventListener("click",()=>{$("newModal").classList.add("show");$("newFileName").focus();$("newFileName").select();});$("cancelNew").addEventListener("click",()=>$("newModal").classList.remove("show"));
+$("createNew").addEventListener("click",()=>{const name=safeName($("newFileName").value);if(!name||name===".py"){alert("Enter a file name.");return;}if(Object.prototype.hasOwnProperty.call(files,name)){alert("That file already exists.");return;}files[activeFile]=$("code").value;files[name]="# "+name+"\n\n";activeFile=name;$("code").value=files[name];$("newModal").classList.remove("show");renderFiles();saveFiles();});
+$("newFileName").addEventListener("keydown",e=>{if(e.key==="Enter")$("createNew").click();});$("uploadBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;if(!file.name.toLowerCase().endsWith(".py")){alert("Please choose a .py file.");e.target.value="";return;}const name=safeName(file.name);const text=await file.text();files[activeFile]=$("code").value;files[name]=text;activeFile=name;$("code").value=text;renderFiles();saveFiles();e.target.value="";});
 $("downloadBtn").addEventListener("click",()=>{files[activeFile]=$("code").value;download(activeFile,files[activeFile]);});
-$("downloadAllBtn").addEventListener("click",()=>{
- files[activeFile]=$("code").value;
- const content=Object.entries(files).map(([name,code])=>"# ===== "+name+" =====\n"+code).join("\n\n");
- download("jarona-python-project.txt",content);
-});
-loadFiles();if(!(activeFile in files))activeFile=Object.keys(files)[0];$("code").value=files[activeFile];renderFiles();initPython();
+$("downloadAllBtn").addEventListener("click",()=>{currentFiles();if(ready){worker.postMessage({type:"export-zip",files});log("Preparing project ZIP…","sys");}else{const content=Object.entries(files).map(([name,code])=>"# ===== "+name+" =====\n"+code).join("\n\n");download("jarona-python-project.txt",content);}});
+loadFiles();if(!(activeFile in files))activeFile=Object.keys(files)[0];$("code").value=files[activeFile];renderFiles();startWorker();
 })();
 </script>
 </body>
