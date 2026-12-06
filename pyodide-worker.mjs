@@ -30,7 +30,7 @@ async function initialize(m){
   pyodide.setStdout({batched:text=>send("stdout",{text})});
   pyodide.setStderr({batched:text=>send("stderr",{text})});
   if(m.interruptBuffer)pyodide.setInterruptBuffer(new Int32Array(m.interruptBuffer));
-  setupStdin(m.stdinBuffer);ensureProject();send("status",{message:"Pyodide ready",ready:true});
+  if(m.stdinBuffer)setupStdin(m.stdinBuffer);else pyodide.setStdin({error:true});ensureProject();send("status",{message:"Pyodide ready",ready:true});
 }
 async function run(m){
   try{writeProjectFiles(m.files);await pyodide.loadPackagesFromImports(Object.values(m.files||{}).join("\n")+"\n"+m.code);await pyodide.runPythonAsync(m.code,{filename:m.filename||"<exec>"});send("run-done");}
