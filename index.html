@@ -106,7 +106,7 @@ async function initPython(){
  setStatus("Loading Python runtime…");
  try{
   const script=document.createElement("script");
-  script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+  script.src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js";
   script.onload=async()=>{
    try{
     pyodide=await loadPyodide();
