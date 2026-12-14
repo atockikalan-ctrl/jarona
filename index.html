@@ -2,123 +2,267 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d19">
-<title>JARONA — Python Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playroom</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--panel2:#0c1423;--line:#24334c;--text:#e8f1ff;--muted:#8da2c0;--cyan:#55d9ff;--blue:#438cff;--green:#72e6b1;--red:#ff788c;--shadow:0 18px 55px #0006}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#19345a 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;overflow:hidden}
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#17243a;border-radius:9px;padding:8px 12px;transition:.15s}button:hover{border-color:var(--cyan);background:#1b304b}button:disabled{opacity:.45;cursor:not-allowed}
-.app{height:100%;display:grid;grid-template-rows:64px 1fr 28px}.top{display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:#0a1220dd;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.12em}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#06101d;font-weight:950;font-size:19px;box-shadow:0 0 25px #55d9ff44}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.22em;font-weight:600;margin-top:-3px}
-.topright{margin-left:auto;display:flex;align-items:center;gap:9px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-right:8px}.dot{width:7px;height:7px;border-radius:50%;background:#e3b45f}.dot.ready{background:var(--green);box-shadow:0 0 10px #72e6b1}
-.primary{background:linear-gradient(135deg,#168fbd,#376fe0);border:0;font-weight:750;padding:9px 18px}.primary:hover{filter:brightness(1.12);background:linear-gradient(135deg,#168fbd,#376fe0)}
-.workspace{min-height:0;display:grid;grid-template-columns:220px minmax(300px,1fr) minmax(280px,34%);gap:12px;padding:12px}
-.panel{min-height:0;background:linear-gradient(180deg,#111d30f2,#0d1727f2);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
-.sidebar{display:flex;flex-direction:column}.section-head{padding:14px 14px 10px;display:flex;align-items:center;justify-content:space-between;color:#b6c8e1;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-.file-list{padding:4px 8px;overflow:auto}.file{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;text-align:left;border:1px solid transparent;background:transparent;color:#c6d5e9}.file.active{background:#1b304a;border-color:#2a4a69;color:white}.file .py{color:#f3ce72;font-size:11px;font-weight:800}.file span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sidebar-bottom{margin-top:auto;padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}.sidebar-bottom button{width:100%;text-align:left}.hint{color:var(--muted);font-size:11px;padding:0 3px}
-.editor-panel{display:flex;flex-direction:column}.editor-head{height:48px;display:flex;align-items:center;padding:0 14px;gap:10px;border-bottom:1px solid var(--line);background:#101b2d}.tab{color:#d8e6f7;font-size:12px}.tab:before{content:"●";color:#f0c66d;margin-right:8px;font-size:10px}.editor-actions{margin-left:auto;display:flex;gap:7px}.code-wrap{flex:1;min-height:0;position:relative;background:#0a1220}.code{width:100%;height:100%;resize:none;border:0;outline:0;padding:20px 22px;background:transparent;color:#d8e7ff;font:13px/1.75 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;caret-color:var(--cyan)}
-.editor-foot{display:flex;justify-content:space-between;padding:7px 14px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
-.right{display:grid;grid-template-rows:minmax(180px,1fr) auto;gap:12px;min-height:0}.terminal{display:flex;flex-direction:column;min-height:0}.terminal-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.13em}.terminal-output{padding:14px;overflow:auto;flex:1;min-height:0;font:12px/1.7 "Cascadia Code",Consolas,monospace;color:#c8d8ed;white-space:pre-wrap;overflow-wrap:anywhere}.line{margin:0 0 4px}.out{color:#d5e6fb}.err{color:#ff9aa8}.sys{color:#7e9abb}.success{color:var(--green)}
-.packages{padding:13px}.package-row{display:flex;gap:7px;margin-top:9px}.package-row input{min-width:0;flex:1;background:#091321;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text);outline:none}.package-row input:focus{border-color:var(--cyan)}.package-note{font-size:11px;color:var(--muted);margin-top:8px}
-.bottom{display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#7186a4;font-size:10px;border-top:1px solid var(--line);background:#080e19}
-.modal-backdrop{position:fixed;inset:0;background:#020611bb;display:none;place-items:center;padding:20px;z-index:5}.modal-backdrop.show{display:grid}.modal{width:min(520px,100%);background:#111d30;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}.modal h2{margin:0 0 8px}.modal p{color:var(--muted)}.modal input{width:100%;padding:10px;background:#091321;border:1px solid var(--line);border-radius:8px;color:white;margin:8px 0 14px}.modal-actions{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:900px){.workspace{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:230px}.app{height:auto;min-height:100vh;grid-template-rows:64px 1fr 28px}body{height:auto;min-height:100vh;overflow:auto}.workspace{min-height:calc(100vh - 92px)}}
-@media(max-width:620px){.workspace{display:flex;flex-direction:column}.sidebar{min-height:130px;max-height:180px}.editor-panel{min-height:480px}.right{display:flex;flex-direction:column}.terminal{min-height:260px}.packages{flex:none}.top{padding:0 12px}.brand{font-size:12px}.topright .status{display:none}.topright button{padding:7px 9px}}
+/* Layout: one committed dark look. Left-aligned hero, then a grid of game cards, then a short about section.
+   All colors come from the indigo hue (--h); the warm second accent sits across the wheel from it. */
+:root {
+  --h: 268;
+  --bg: oklch(17.5% .03 var(--h));
+  --surface: oklch(22.5% .035 var(--h));
+  --tint: oklch(28% .055 var(--h));
+  --ink: oklch(95% .012 var(--h));
+  --ink-2: oklch(76% .028 var(--h));
+  --line: oklch(33% .045 var(--h));
+  --accent: oklch(76% .15 var(--h));
+  --on-accent: oklch(17% .03 var(--h));
+  --accent-2: oklch(76% .14 calc(var(--h) + 160));
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Header */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.25rem/1 var(--font-display); text-decoration: none; letter-spacing: -.01em; }
+.brand svg { width: 26px; height: 26px; }
+.nav { display: flex; gap: 22px; }
+.nav a { text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: .95rem; }
+.nav a:hover { color: var(--accent); }
+
+/* Hero */
+.hero { padding-block: 64px 80px; }
+.hero h1 { max-width: 14em; font-size: clamp(2.6rem, 9vw, 5.5rem); font-weight: 750; line-height: 1; letter-spacing: -.03em; }
+.hero h1 span { color: var(--accent); }
+.eyebrow { color: var(--accent); margin: 0 0 18px; }
+.lead { max-width: 46ch; color: var(--ink-2); font-size: 1.15rem; margin: 24px 0 32px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 10px; font: 600 .95rem var(--font-body); text-decoration: none; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { cursor: not-allowed; opacity: .65; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; padding: 0; list-style: none; }
+.kinds li { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
+
+/* Sections */
+.section { padding-block: 64px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 28px; }
+.head h2, .about h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.02em; }
+.head p { margin: 0; color: var(--ink-2); }
+
+/* Game cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.art { aspect-ratio: 12 / 7; max-width: 100%; background: var(--tint); }
+.art svg { display: block; width: 100%; height: 100%; }
+.cbody { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 16px; }
+.cbody .mono { color: var(--ink-2); }
+.cbody h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; }
+.cbody p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.cfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; }
+.chip { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--tint); color: var(--ink-2); }
+.card .btn { min-height: 38px; padding: 0 14px; font-size: .875rem; }
+
+/* SVG art colors */
+.a { fill: var(--accent); }
+.b { fill: var(--accent-2); }
+.a2 { fill: var(--accent); opacity: .45; }
+.crate { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.mesh { fill: none; stroke: var(--ink-2); stroke-width: 1.5; opacity: .55; }
+.route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 5; stroke-linecap: round; stroke-linejoin: round; }
+.arc { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 2; opacity: .5; }
+
+/* Play now */
+.feature { display: grid; gap: 12px; justify-items: start; max-width: 900px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.feature .mono { color: var(--accent); }
+.feature h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; }
+.feature p { margin: 0 0 8px; color: var(--ink-2); max-width: 56ch; }
+.player { width: 100%; max-width: 900px; aspect-ratio: 9 / 5; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.credit { margin: 10px 0 0; font-size: .8rem; color: var(--ink-2); }
+.credit a { color: var(--accent); }
+
+/* About + footer */
+.about { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px 48px; }
+.about p { margin: 0 0 14px; max-width: 62ch; color: var(--ink-2); font-size: 1.05rem; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-block: 28px 40px; border-top: 1px solid var(--line); color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .hero { padding-block: 40px 56px; }
+  .about { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
-<div class="app">
-<header class="top">
-  <div class="brand"><div class="logo">J</div><div>JARONA<small>PYTHON STUDIO</small></div></div>
-  <div class="topright"><div class="status"><span class="dot" id="runtimeDot"></span><span id="runtimeStatus">Starting Python runtime…</span></div><button id="newFileBtn">＋ New</button><button id="uploadBtn">Upload</button><button id="stopBtn" disabled>■ Stop</button><button class="primary" id="runBtn">▶ Run</button></div>
+
+<header class="wrap bar" id="top">
+  <a class="brand" href="#top" aria-label="Playroom home">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><rect class="a" x="2" y="14" width="10" height="10" rx="2.5"/><rect class="b" x="14" y="14" width="10" height="10" rx="2.5"/><rect class="a2" x="2" y="2" width="10" height="10" rx="2.5"/></svg>
+    Playroom
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#play">Play</a>
+    <a href="#games">Games</a>
+    <a href="#about">About</a>
+  </nav>
 </header>
-<main class="workspace">
-  <aside class="panel sidebar">
-    <div class="section-head"><span>Explorer</span><span id="fileCount">1 FILE</span></div>
-    <div class="file-list" id="fileList"></div>
-    <div class="sidebar-bottom">
-      <button id="downloadBtn">↓ Download current file</button>
-      <button id="downloadAllBtn">⇩ Download all files</button>
-      <div class="hint">Your files autosave in this browser.</div>
+
+<main>
+  <section class="wrap hero">
+    <p class="eyebrow mono">Browser games</p>
+    <h1>Games you can play <span>right here.</span></h1>
+    <p class="lead">A small shelf of games that run in the browser. Pick one, press play, and keep going from where you left off.</p>
+    <div class="actions">
+      <a class="btn" href="#games">Browse games</a>
+      <a class="btn ghost" href="#about">About the site</a>
     </div>
-  </aside>
-  <section class="panel editor-panel">
-    <div class="editor-head"><div class="tab" id="activeTab">main.py</div><div class="editor-actions"><button id="clearBtn">Clear</button></div></div>
-    <div class="code-wrap"><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor"># Welcome to JARONA!
-# Your Python runs right here in the browser.
-
-name = "world"
-print(f"Hello, {name}!")
-
-for number in range(1, 6):
-    print("Count:", number)</textarea></div>
-    <div class="editor-foot"><span>Python · UTF-8</span><span id="cursorInfo">Ready</span></div>
+    <ul class="kinds mono" aria-label="Kinds of games">
+      <li>Sandbox</li>
+      <li>Exploration</li>
+      <li>Action</li>
+      <li>Physics puzzle</li>
+    </ul>
   </section>
-  <section class="right">
-    <div class="panel terminal">
-      <div class="terminal-head"><span>▸ OUTPUT</span><button id="clearOutputBtn">Clear output</button></div>
-      <div class="terminal-output" id="output"><div class="line sys">JARONA terminal ready.</div><div class="line sys">Press Run or Ctrl + Enter to execute your Python code.</div></div><form id="stdinBar" style="display:none;gap:8px;padding:10px;border-top:1px solid var(--line)"><span style="color:var(--cyan);align-self:center">&gt;</span><input id="stdinInput" autocomplete="off" placeholder="Python input…" style="min-width:0;flex:1;background:#091321;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text)"><button class="primary" type="submit">Send</button></form>
+
+  <section class="wrap section" id="play">
+    <div class="head">
+      <h2>Play now</h2>
+      <p>A free browser game from Nite.Games.</p>
     </div>
-    <div class="panel packages">
-      <div class="section-head" style="padding:0"><span>Package installer</span></div>
-      <div class="package-row"><input id="packageInput" placeholder="Package name (e.g. numpy)" aria-label="Package name"><button id="installBtn">Install</button></div>
-      <div class="package-note">Installs packages compatible with Pyodide. Not every desktop Python package is supported.</div>
+    <!-- embed:start -->
+    <div class="player">
+      <iframe src="https://nite.games/embed/undertale" title="Undertale on Nite.Games" allow="fullscreen; autoplay; gamepad; pointer-lock" loading="lazy"></iframe>
+    </div>
+    <p class="credit"><a href="https://nite.games/game/undertale" target="_blank" rel="noopener noreferrer">Play more free games on Nite.Games</a></p>
+    <!-- embed:end -->
+  </section>
+
+  <section class="wrap section" id="games">
+    <div class="head">
+      <h2>On the shelf</h2>
+      <p>Four example games. Names and descriptions are placeholders.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="art"><svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle class="b" cx="196" cy="30" r="13"/><g id="blocks"></g></svg></div>
+        <div class="cbody">
+          <span class="mono">Sandbox</span>
+          <h3>Block Dig</h3>
+          <p>Dig, stack and tunnel through a world made of blocks.</p>
+          <div class="cfoot"><span class="chip mono">Placeholder</span><button class="btn ghost" type="button" disabled>Coming soon</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art"><svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><path id="ridge" d="M-10 120 C30 80 70 125 120 95 S200 70 250 100 V160 H-10Z"/></defs>
+          <circle class="b" cx="188" cy="34" r="13"/>
+          <use href="#ridge" y="-52" class="a" opacity=".25"/>
+          <use href="#ridge" y="-34" class="a" opacity=".45"/>
+          <use href="#ridge" y="-16" class="a" opacity=".7"/>
+          <use href="#ridge" y="2" class="a"/>
+        </svg></div>
+        <div class="cbody">
+          <span class="mono">Exploration</span>
+          <h3>Ridgeline</h3>
+          <p>Walk a huge stretch of hills, valleys and rivers at your own pace.</p>
+          <div class="cfoot"><span class="chip mono">Placeholder</span><button class="btn ghost" type="button" disabled>Coming soon</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art"><svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="mesh">
+            <path d="M20 100 L70 60 L110 105Z"/><path d="M70 60 L110 105 L150 55Z"/><path d="M110 105 L150 55 L190 95Z"/><path d="M150 55 L190 95 L220 40Z"/><path d="M40 30 L70 60 L20 100Z"/><path d="M40 30 L70 60 L150 55Z"/>
+          </g>
+          <path class="route" d="M20 100 L70 60 L110 105 L150 55 L190 95 L220 40"/>
+          <circle class="a" cx="20" cy="100" r="7"/>
+          <circle class="b" cx="220" cy="40" r="8"/>
+        </svg></div>
+        <div class="cbody">
+          <span class="mono">Action</span>
+          <h3>Pathfinders</h3>
+          <p>Enemies that route around walls and each other to find you.</p>
+          <div class="cfoot"><span class="chip mono">Placeholder</span><button class="btn ghost" type="button" disabled>Coming soon</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art"><svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <line class="ground" x1="0" y1="120" x2="240" y2="120"/>
+          <rect class="crate" x="70" y="90" width="36" height="30" rx="3"/><rect class="crate" x="106" y="90" width="36" height="30" rx="3"/><rect class="crate" x="142" y="90" width="36" height="30" rx="3"/>
+          <rect class="crate" x="88" y="60" width="36" height="30" rx="3"/><rect class="crate" x="124" y="60" width="36" height="30" rx="3"/>
+          <rect class="a" x="106" y="30" width="36" height="30" rx="3" transform="rotate(8 124 45)"/>
+          <path class="arc" d="M30 106 Q58 36 100 52"/>
+          <circle class="b" cx="30" cy="106" r="14"/>
+        </svg></div>
+        <div class="cbody">
+          <span class="mono">Physics puzzle</span>
+          <h3>Stack Fall</h3>
+          <p>Knock the tower down with as few shots as you can.</p>
+          <div class="cfoot"><span class="chip mono">Placeholder</span><button class="btn ghost" type="button" disabled>Coming soon</button></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section about" id="about">
+    <h2>About</h2>
+    <div>
+      <p>Playroom is a working name for a site that collects small games in one place. This is the first version, so it covers the look: colors, type and layout.</p>
+      <p>Game pages, saved progress and anything else get added on top of this.</p>
     </div>
   </section>
 </main>
-<footer class="bottom"><span>JARONA · BROWSER PYTHON</span><span>Powered by CPython + WebAssembly</span></footer>
-</div>
-<div class="modal-backdrop" id="newModal"><div class="modal"><h2>Create Python file</h2><p>Give your new file a name ending in .py.</p><input id="newFileName" value="script.py" maxlength="60"><div class="modal-actions"><button id="cancelNew">Cancel</button><button class="primary" id="createNew">Create file</button></div></div></div>
-<input type="file" id="fileInput" accept=".py,text/x-python,text/plain" hidden>
+
+<footer class="wrap foot mono">
+  <span>Playroom</span>
+  <span>Working name, easy to change</span>
+</footer>
+
 <script>
-(() => {
-"use strict";
-const $ = id => document.getElementById(id);
-const STARTER = $("code").value;
-let files = {"main.py": STARTER}, activeFile = "main.py", worker = null, ready = false, busy = false, pendingInput = false;
-let stdinBuffer = null, stdinHeader = null, stdinBytes = null, interruptBuffer = null;
-const STORE = "jarona-python-files-v2", PYODIDE_VERSION = "v314.0.8";
-function saveFiles(){try{localStorage.setItem(STORE,JSON.stringify(files));}catch(e){log("Autosave unavailable: browser storage may be full.","err");}}
-function loadFiles(){try{const saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){const valid={};for(const [k,v] of Object.entries(saved)){if(typeof v==="string"&&k.endsWith(".py"))valid[k]=v;}if(Object.keys(valid).length)files=valid;}}catch(e){}}
-function log(message,type="out"){const el=document.createElement("div");el.className="line "+type;el.textContent=String(message);$("output").appendChild(el);$("output").scrollTop=$("output").scrollHeight;}
-function clearOutput(){$("output").textContent="";}
-function setStatus(message,isReady=false){$("runtimeStatus").textContent=message;$("runtimeDot").classList.toggle("ready",isReady);}
-function renderFiles(){const list=$("fileList");list.textContent="";for(const name of Object.keys(files).sort()){const b=document.createElement("button");b.className="file"+(name===activeFile?" active":"");const icon=document.createElement("span");icon.className="py";icon.textContent="PY";const label=document.createElement("span");label.textContent=name;b.append(icon,label);b.addEventListener("click",()=>switchFile(name));list.appendChild(b);} $("fileCount").textContent=Object.keys(files).length+" FILE"+(Object.keys(files).length===1?"":"S");$("activeTab").textContent=activeFile;}
-function switchFile(name){if(!(name in files))return;files[activeFile]=$("code").value;activeFile=name;$("code").value=files[name];renderFiles();saveFiles();}
-function setBusy(value){busy=value;$("runBtn").disabled=value;$("installBtn").disabled=value;$("stopBtn").disabled=!value;$("runBtn").textContent=value?"Running…":"▶ Run";}
-function setupSharedBuffers(){if(typeof SharedArrayBuffer==="undefined"||!window.crossOriginIsolated)return false;stdinBuffer=new SharedArrayBuffer(8+65536);stdinHeader=new Int32Array(stdinBuffer,0,2);stdinBytes=new Uint8Array(stdinBuffer,8);interruptBuffer=new SharedArrayBuffer(4);return true;}
-function startWorker(){if(worker)worker.terminate();ready=false;setStatus("Starting Pyodide worker…");const shared=setupSharedBuffers();worker=new Worker("./pyodide-worker.mjs",{type:"module"});worker.onmessage=onWorkerMessage;worker.onerror=e=>{log("Worker error: "+(e.message||"Unknown worker error"),"err");setStatus("Worker error");setBusy(false);};worker.postMessage({type:"init",shared,stdinBuffer,interruptBuffer,version:PYODIDE_VERSION});}
-function onWorkerMessage(event){const m=event.data||{};if(m.type==="status"){setStatus(m.message,!!m.ready);if(m.ready){ready=true;log("Pyodide "+PYODIDE_VERSION+" is ready in a background worker.","success");if(!stdinBuffer)log("Interactive input requires browser SharedArrayBuffer isolation, which is unavailable here.","sys");}}
-else if(m.type==="stdout")log(m.text,"out");else if(m.type==="stderr")log(m.text,"err");
-else if(m.type==="input-needed"){pendingInput=true;$("stdinBar").style.display="flex";$("stdinInput").focus();}
-else if(m.type==="run-done"){setBusy(false);pendingInput=false;$("stdinBar").style.display="none";log("✓ Finished","success");}
-else if(m.type==="run-error"){setBusy(false);pendingInput=false;$("stdinBar").style.display="none";log(m.error||"Python execution failed","err");}
-else if(m.type==="install-done"){setBusy(false);log("✓ Installed "+m.package,"success");$("packageInput").value="";}
-else if(m.type==="install-error"){setBusy(false);log("Package install failed: "+m.error,"err");}
-else if(m.type==="download-zip"){const blob=new Blob([m.bytes],{type:"application/zip"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jarona-project.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);log("✓ Project ZIP created.","success");}
-else if(m.type==="worker-error")log(m.error||"Python worker error","err");}
-function currentFiles(){files[activeFile]=$("code").value;saveFiles();return {...files};}
-function runCode(){if(busy)return;if(!ready){log("Pyodide is still loading. Wait for Python ready.","sys");return;}const projectFiles=currentFiles();clearOutput();log(">>> Running "+activeFile,"sys");setBusy(true);if(interruptBuffer)Atomics.store(new Int32Array(interruptBuffer),0,0);worker.postMessage({type:"run",code:$("code").value,filename:activeFile,files:projectFiles});}
-function stopCode(){if(!busy)return;if(interruptBuffer){Atomics.store(new Int32Array(interruptBuffer),0,2);Atomics.notify(new Int32Array(interruptBuffer),0);}else{worker.terminate();worker=null;setBusy(false);log("Worker stopped. Restarting Python…","sys");startWorker();}}
-function sendInput(value){if(!pendingInput||!stdinHeader||!stdinBytes)return;const encoded=new TextEncoder().encode(value+"\n");if(encoded.length>stdinBytes.length){log("Input is too long for one line.","err");return;}stdinBytes.set(encoded);Atomics.store(stdinHeader,1,encoded.length);Atomics.store(stdinHeader,0,1);Atomics.notify(stdinHeader,0);log(value,"out");pendingInput=false;$("stdinBar").style.display="none";$("stdinInput").value="";}
-function installPackage(){const name=$("packageInput").value.trim();if(!name||busy)return;if(!ready){log("Wait until Pyodide is ready.","sys");return;}setBusy(true);log("Installing "+name+" with micropip…","sys");worker.postMessage({type:"install",package:name});}
-function download(name,content){const blob=new Blob([content],{type:"text/x-python;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function safeName(raw){let name=raw.trim().replace(/[^a-zA-Z0-9_.-]/g,"_");if(!name.endsWith(".py"))name+=".py";return name;}
-$("code").addEventListener("input",()=>{files[activeFile]=$("code").value;saveFiles();$("cursorInfo").textContent=$("code").value.split("\n").length+" lines";});
-$("code").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const s=e.target.selectionStart,end=e.target.selectionEnd;e.target.setRangeText("    ",s,end,"end");e.target.dispatchEvent(new Event("input"));}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runCode();}});
-$("runBtn").addEventListener("click",runCode);$("stopBtn").addEventListener("click",stopCode);$("installBtn").addEventListener("click",installPackage);$("packageInput").addEventListener("keydown",e=>{if(e.key==="Enter")installPackage();});
-$("stdinBar").addEventListener("submit",e=>{e.preventDefault();sendInput($("stdinInput").value);});
-$("clearOutputBtn").addEventListener("click",clearOutput);$("clearBtn").addEventListener("click",()=>{if(confirm("Clear the current file?")){$("code").value="";files[activeFile]="";saveFiles();}});
-$("newFileBtn").addEventListener("click",()=>{$("newModal").classList.add("show");$("newFileName").focus();$("newFileName").select();});$("cancelNew").addEventListener("click",()=>$("newModal").classList.remove("show"));
-$("createNew").addEventListener("click",()=>{const name=safeName($("newFileName").value);if(!name||name===".py"){alert("Enter a file name.");return;}if(Object.prototype.hasOwnProperty.call(files,name)){alert("That file already exists.");return;}files[activeFile]=$("code").value;files[name]="# "+name+"\n\n";activeFile=name;$("code").value=files[name];$("newModal").classList.remove("show");renderFiles();saveFiles();});
-$("newFileName").addEventListener("keydown",e=>{if(e.key==="Enter")$("createNew").click();});$("uploadBtn").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;if(!file.name.toLowerCase().endsWith(".py")){alert("Please choose a .py file.");e.target.value="";return;}const name=safeName(file.name);const text=await file.text();files[activeFile]=$("code").value;files[name]=text;activeFile=name;$("code").value=text;renderFiles();saveFiles();e.target.value="";});
-$("downloadBtn").addEventListener("click",()=>{files[activeFile]=$("code").value;download(activeFile,files[activeFile]);});
-$("downloadAllBtn").addEventListener("click",()=>{currentFiles();if(ready){worker.postMessage({type:"export-zip",files});log("Preparing project ZIP…","sys");}else{const content=Object.entries(files).map(([name,code])=>"# ===== "+name+" =====\n"+code).join("\n\n");download("jarona-python-project.txt",content);}});
-loadFiles();if(!(activeFile in files))activeFile=Object.keys(files)[0];$("code").value=files[activeFile];renderFiles();startWorker();
+(function () {
+  /* Block Dig art: columns of blocks with a tunnel dug through the middle */
+  var g = document.getElementById("blocks");
+  if (!g) return;
+  var heights = [3, 3, 4, 4, 3, 2, 2, 3, 4, 5, 4, 3], s = "";
+  heights.forEach(function (n, i) {
+    for (var j = 0; j < n; j++) {
+      if ((i === 5 || i === 6) && j === 1) continue;
+      var y = 140 - (j + 1) * 20;
+      s += '<rect x="' + (i * 20 + 1) + '" y="' + (y + 1) + '" width="18" height="18" rx="2" class="' + (j === n - 1 ? "a" : "a2") + '"/>';
+    }
+  });
+  g.innerHTML = s;
 })();
 </script>
+
 </body>
 </html>
